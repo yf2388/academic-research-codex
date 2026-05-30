@@ -156,6 +156,35 @@ class TitleSearchTest(unittest.TestCase):
         self.assertEqual(result, {"matched": False, "paperId": None})
 
 
+class PaperSearchTest(unittest.TestCase):
+    def test_search_builds_filtered_paper_search_request(self) -> None:
+        client = ssc.SemanticScholarClient(sleep=MagicMock())
+        with patch.object(client, "_request", return_value={"data": []}) as request:
+            result = client.search(
+                "platform operations",
+                fields="title,abstract,venue",
+                year="2020-",
+                venue="Management Science",
+                limit=25,
+                open_access_pdf=True,
+                publication_types="JournalArticle",
+                fields_of_study="Business,Economics",
+            )
+
+        self.assertEqual(result, {"data": []})
+        path = request.call_args[0][0]
+        self.assertTrue(path.startswith("/paper/search?"))
+        self.assertIn("query=platform+operations", path)
+        self.assertIn("venue=Management+Science", path)
+        self.assertIn("year=2020-", path)
+        self.assertIn("openAccessPdf=", path)
+
+    def test_search_rejects_invalid_limit(self) -> None:
+        client = ssc.SemanticScholarClient(sleep=MagicMock())
+        with self.assertRaises(ValueError):
+            client.search("x", fields="title", limit=101)
+
+
 class FailureHandlingTest(unittest.TestCase):
     def _raise_http(self, code: int):
         return urllib.error.HTTPError("u", code, "msg", {}, io.BytesIO(b""))

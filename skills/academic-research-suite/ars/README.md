@@ -169,6 +169,14 @@ You: "status"
 "Review this paper's research quality"                → review mode
 ```
 
+**OR/OM UTD overlay**:
+
+```
+"Search UTD OR/OM papers on platform operations"      → lit-review mode + UTD overlay
+"Review this UTD OR/OM paper from the full PDF"       → review mode + full-review gate
+"Build a UTD scholar graph for China/HK/SG/US"        → full mode + scholar graph protocol
+```
+
 #### Academic Paper (10 modes)
 
 ```

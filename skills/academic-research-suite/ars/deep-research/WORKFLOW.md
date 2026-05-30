@@ -87,6 +87,7 @@ Activate `socratic` mode when the user's **intent** matches any of the following
 | Need a quick brief (30 min) / 需要快速摘要 | `quick` | fidelity |
 | Have a paper to evaluate before citing / 有論文需要評估 | `review` | balanced |
 | Need literature review for a topic / 需要文獻回顧 | `lit-review` | fidelity |
+| OR/OM UTD paper search, abstract review, or scholar graph / OR/OM UTD 論文搜尋、摘要審查或學者圖譜 | `lit-review` or `review` | fidelity |
 | Need to verify specific claims / 需要查核特定事實 | `fact-check` | fidelity |
 | Need systematic review / meta-analysis / 系統性回顧或後設分析 | `systematic-review` | fidelity |
 
@@ -94,6 +95,15 @@ Activate `socratic` mode when the user's **intent** matches any of the following
 
 Not sure? Start with `socratic` — it will help you figure out what you need.
 不確定？先用 `socratic` 模式——它會幫你釐清你需要什麼。
+
+### OR/OM UTD Overlay
+
+If the request mentions OR/OM, Operations Research, Operations Management,
+UTD24, UTD paper search, UTD abstract/full review, or UTD scholar graph, load
+`references/utd_or_om_research.md` before Phase 2 investigation. For UTD paper
+candidate discovery, use `../scripts/utd_or_om_s2_search.py` when programmatic
+Semantic Scholar lookup is appropriate. Treat Google Scholar as a manual/browser
+verification surface, not an automated scraping target.
 
 ---
 

@@ -167,6 +167,14 @@ ARS Stage 2 寫作      →  用驗證過的實驗結果撰寫論文
 "審查這篇論文的研究品質"                      → review mode（論文審查）
 ```
 
+**OR/OM UTD overlay**：
+
+```
+"搜尋 UTD OR/OM 關於 platform operations 的論文" → lit-review mode + UTD overlay
+"用 full PDF 審查這篇 UTD OR/OM 論文"            → review mode + full-review gate
+"建立中港新美 UTD 學者圖譜"                     → full mode + scholar graph protocol
+```
+
 #### Academic Paper（學術論文撰寫，10 種模式）
 
 ```

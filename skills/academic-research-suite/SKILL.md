@@ -7,8 +7,10 @@ description: >
   review, systematic review, meta-analysis, research question refinement,
   academic paper drafting, paper revision, citation or integrity checks,
   reviewer simulation, peer review, editorial decision letters, research-to-paper
-  workflows, experiment execution planning, statistical interpretation, or human
-  study protocol support. Also use for Claude-style ARS command aliases such as
+  workflows, experiment execution planning, statistical interpretation, human
+  study protocol support, OR/OM research, UTD24 paper search, UTD paper abstract
+  review, UTD full-paper review, or UTD scholar graph mapping. Also use for
+  Claude-style ARS command aliases such as
   /ars-plan, ars-plan, /ars-outline, /ars-abstract, /ars-lit-review,
   /ars-citation-check, /ars-disclosure, /ars-format-convert,
   /ars-revision-coach, /ars-revision, and /ars-full. This skill vendors ARS
@@ -48,6 +50,7 @@ Choose the workflow by intent:
 | User intent | Read first |
 |---|---|
 | Deep research, literature review, systematic review, meta-analysis, fact-checking, research question refinement | `ars/deep-research/WORKFLOW.md` |
+| OR/OM research, UTD24 paper search, UTD paper abstract/full review, UTD scholar graph mapping | `ars/deep-research/WORKFLOW.md` plus `ars/deep-research/references/utd_or_om_research.md` |
 | Academic paper writing, paper outline, abstract, revision, citation formatting, AI disclosure, LaTeX/DOCX/PDF formatting guidance | `ars/academic-paper/WORKFLOW.md` |
 | Paper review, peer review simulation, editorial decision, reviewer calibration, re-review after revision | `ars/academic-paper-reviewer/WORKFLOW.md` |
 | End-to-end research-to-paper pipeline, integrity gate, staged review/revision/finalization workflow | `ars/academic-pipeline/WORKFLOW.md` |
@@ -55,6 +58,20 @@ Choose the workflow by intent:
 
 If the request spans multiple workflows, start with `ars/academic-pipeline/WORKFLOW.md`
 unless the user clearly asked for a single phase.
+
+### OR/OM And UTD Research Overlay
+
+When the user asks for OR/OM, Operations Research, Operations Management, UTD24,
+UTD paper search, UTD abstract review, UTD full-review, or UTD scholar graph,
+read `ars/deep-research/references/utd_or_om_research.md` after the selected
+workflow file. Use the overlay to constrain venues, retrieval order, full-review
+gates, and scholar-graph schema.
+
+For UTD paper discovery, prefer `ars/scripts/utd_or_om_s2_search.py` before
+free-form browsing. If the task requires original paper retrieval, use Semantic
+Scholar metadata only as a lead and then verify against DOI/publisher, SSRN,
+author homepage, or institutional repository sources. Do not run a full-paper
+review from abstract-only evidence.
 
 ### Paper Topic Scoping Override
 

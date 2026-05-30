@@ -1,8 +1,8 @@
 interface:
   display_name: "Academic Research Suite"
-  short_description: "ARS workflows plus Claude-style ars-* aliases"
+  short_description: "ARS workflows, UTD OR/OM research, and ars-* aliases"
   brand_color: "#2563EB"
-  default_prompt: "Use $academic-research-suite with ars-plan to map my paper structure and missing evidence."
+  default_prompt: "Use $academic-research-suite to search UTD OR/OM papers, retrieve sources, and map scholars."
 
 policy:
   allow_implicit_invocation: true

@@ -197,6 +197,52 @@ class SemanticScholarClient:
             return self._lookup_by_title(title, entry.get("year"))
         return {"matched": False, "paperId": None}
 
+    def search(
+        self,
+        query: str,
+        *,
+        fields: str,
+        year: str | None = None,
+        venue: str | None = None,
+        limit: int = 10,
+        offset: int = 0,
+        open_access_pdf: bool = False,
+        publication_types: str | None = None,
+        fields_of_study: str | None = None,
+        min_citation_count: int | None = None,
+    ) -> Mapping[str, Any]:
+        """Run Semantic Scholar `/paper/search` with safe query parameters.
+
+        This is intentionally a thin wrapper for research discovery tasks. It
+        preserves the same auth, throttle, and failure semantics as `lookup()`
+        while exposing the API filters ARS uses for UTD/OR/OM corpus building.
+        """
+        if not query.strip():
+            return {"total": 0, "offset": offset, "next": None, "data": []}
+        if not 1 <= limit <= 100:
+            raise ValueError("Semantic Scholar search limit must be between 1 and 100")
+
+        params: dict[str, str | int] = {
+            "query": query,
+            "fields": fields,
+            "limit": limit,
+            "offset": offset,
+        }
+        if year:
+            params["year"] = year
+        if venue:
+            params["venue"] = venue
+        if publication_types:
+            params["publicationTypes"] = publication_types
+        if fields_of_study:
+            params["fieldsOfStudy"] = fields_of_study
+        if min_citation_count is not None:
+            params["minCitationCount"] = min_citation_count
+        if open_access_pdf:
+            params["openAccessPdf"] = ""
+        path = f"/paper/search?{urllib.parse.urlencode(params)}"
+        return self._request(path)
+
     def _request(self, path: str) -> dict[str, Any]:
         # Latch short-circuit (#115 R5-3): if a prior URLError marked
         # the network dead, fail fast without trying again.

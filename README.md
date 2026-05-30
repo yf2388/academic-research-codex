@@ -122,6 +122,26 @@ The Codex adapter routes the request to one of five ARS workflows:
 | `academic-pipeline` | End-to-end research-to-paper workflow with integrity gates, review, revision, and final checks | `Use $academic-research-suite to run an end-to-end research-to-paper pipeline from topic to revised manuscript.` |
 | `experiment-agent` | Code experiment planning, human study protocol, statistical interpretation, reproducibility validation | `Use $academic-research-suite to plan a code experiment and define reproducibility checks.` |
 
+### OR/OM UTD Research Overlay
+
+This fork adds an OR/OM-focused UTD overlay for:
+
+- UTD paper search, abstract screening, and full-paper review routing.
+- Semantic Scholar discovery over core UTD OR/OM venues.
+- Original-paper retrieval via DOI/publisher, Semantic Scholar OA PDF, SSRN,
+  author homepage, or institutional repository.
+- Scholar graph mapping across China mainland, Hong Kong, Singapore, and the
+  United States using author, institution, topic, paper, and collaboration
+  nodes.
+
+Example:
+
+```text
+Use $academic-research-suite to search recent UTD OR/OM papers on platform operations,
+pull abstracts and OA/SSRN/source links, then build a scholar graph for China
+mainland, Hong Kong, Singapore, and US institutions.
+```
+
 ### Claude-Style Aliases
 
 Claude Code v3.7 installs `/ars-*` slash commands. Codex does not have the same
