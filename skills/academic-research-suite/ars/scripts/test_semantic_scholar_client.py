@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
+import tempfile
 import unittest
 import urllib.error
 from pathlib import Path
@@ -335,9 +337,10 @@ class RateLimitThrottleTest(unittest.TestCase):
         # we don't hit any 429 here)
         self.assertEqual(sleep.call_count, 0)
 
-    def test_api_key_lowers_interval_to_authenticated_tier(self) -> None:
-        """Per protocol line 6: authenticated tier is 10 req/s = 0.1s
-        interval. When S2_API_KEY is set, throttle drops accordingly."""
+    def test_api_key_keeps_conservative_default_interval(self) -> None:
+        """S2_API_KEY enables authenticated requests but does not assume a
+        faster grant. Current public docs advertise introductory key
+        access at 1 RPS, so the safe default remains 1.0s."""
         sleep = MagicMock()
         clock = MagicMock(side_effect=[1000.0, 1000.03, 1000.03])
         client = ssc.SemanticScholarClient(
@@ -350,10 +353,43 @@ class RateLimitThrottleTest(unittest.TestCase):
         ):
             client.lookup({"title": "T", "doi": "10.1/y"})
             client.lookup({"title": "T", "doi": "10.1/z"})
-        # 0.1 - 0.03 = 0.07s sleep on authenticated tier
+        # 1.0 - 0.03 = 0.97s sleep on the conservative default tier.
+        self.assertEqual(sleep.call_count, 1)
+        slept = sleep.call_args[0][0]
+        self.assertAlmostEqual(slept, 0.97, places=2)
+
+    def test_env_min_interval_override_allows_higher_grant(self) -> None:
+        """Users with an explicitly approved higher S2 quota can override
+        the throttle without patching the client."""
+        sleep = MagicMock()
+        clock = MagicMock(side_effect=[1000.0, 1000.03, 1000.03])
+        with patch.dict(os.environ, {"S2_MIN_INTERVAL_SECONDS": "0.1"}, clear=True):
+            client = ssc.SemanticScholarClient(
+                api_key="test-key", sleep=sleep, clock=clock
+            )
+        resp_factory = lambda: self._good_resp({"paperId": "x", "title": "T"})
+        with patch(
+            "urllib.request.urlopen",
+            MagicMock(side_effect=[resp_factory(), resp_factory()]),
+        ):
+            client.lookup({"title": "T", "doi": "10.1/y"})
+            client.lookup({"title": "T", "doi": "10.1/z"})
         self.assertEqual(sleep.call_count, 1)
         slept = sleep.call_args[0][0]
         self.assertAlmostEqual(slept, 0.07, places=2)
+
+    def test_private_env_file_supplies_api_key_and_interval(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = Path(tmp) / "ars.env"
+            env_file.write_text(
+                "S2_API_KEY=secret-from-file\nS2_MIN_INTERVAL_SECONDS=0.25\n",
+                encoding="utf-8",
+            )
+            env_file.chmod(0o600)
+            with patch.dict(os.environ, {"ARS_ENV_FILE": str(env_file)}, clear=True):
+                client = ssc.SemanticScholarClient(sleep=MagicMock())
+        self.assertEqual(client._api_key, "secret-from-file")
+        self.assertEqual(client._min_interval, 0.25)
 
     def test_429_retry_refreshes_throttle_anchor(self) -> None:
         """F5 closure (simplify efficiency): if `_last_request_at` is not

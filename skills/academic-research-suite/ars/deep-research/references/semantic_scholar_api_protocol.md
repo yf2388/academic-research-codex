@@ -3,8 +3,12 @@
 **Status**: v3.3
 **Used by**: `source_verification_agent`, `bibliography_agent`, `integrity_verification_agent`
 **API base**: `https://api.semanticscholar.org/graph/v1`
-**Rate limit**: 1 request/second (unauthenticated), 10 requests/second (with API key)
-**API key env var**: `S2_API_KEY` (optional; graceful degradation if unset)
+**Rate limit**: conservative default 1 request/second. API keys are still useful
+for authentication and quota accounting; configure `S2_MIN_INTERVAL_SECONDS`
+only when Semantic Scholar grants a higher approved rate limit.
+**API key env var**: `S2_API_KEY` (optional; graceful degradation if unset).
+ARS Codex also reads `~/.codex/secrets/academic-research-suite.env` when the
+file is private (`chmod 600`), or `ARS_ENV_FILE` when set.
 
 ---
 
@@ -95,9 +99,12 @@ When two references resolve to the same `semantic_scholar_id`, flag as duplicate
 ## Cost and Performance
 
 - **API calls per paper**: ~30-80 (one per reference, typical paper has 30-80 references)
-- **Time**: At 1 req/sec (unauthenticated), 30-80 seconds for a full paper. With API key (10 req/sec): 3-8 seconds
+- **Time**: At the conservative 1 req/sec default, 30-80 seconds for a full
+  paper. If Semantic Scholar grants a higher key-specific quota, set
+  `S2_MIN_INTERVAL_SECONDS` to the approved interval.
 - **Cost**: Free (Semantic Scholar API is free for academic use)
-- **Recommendation**: Set `S2_API_KEY` for faster verification. Obtain from https://www.semanticscholar.org/product/api#api-key
+- **Recommendation**: Set `S2_API_KEY` for authenticated verification. Obtain
+  from https://www.semanticscholar.org/product/api#api-key
 
 ---
 

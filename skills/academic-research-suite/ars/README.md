@@ -376,7 +376,7 @@ https://github.com/Imbad0202/academic-research-skills
 - **#111 — `slr_lineage` emission on systematic-review → academic-paper handoff** (2026-05-15). Schema 9 optional boolean `slr_lineage` field; producer `pipeline_orchestrator_agent` writes at every handoff transition; consumer `disclosure` mode dispatches `--policy-anchor=prisma-trAIce` per the §4.3 G2 invariant track gate.
 - **#104 — README motivation: Zhao et al. corpus-scale evidence anchor** (2026-05-15). README + `README.zh-TW.md` motivation section frames the v3.7.x line against Zhao et al.'s 146,932 hallucinated-citation finding.
 - **#105 — v3.7.3 contamination_signals backfill migration tool** (2026-05-15). `scripts/migrate_literature_corpus_to_v3_7_3.py` retro-computes both contamination signals across pre-v3.7.3 passports.
-- **#115 — Semantic Scholar client maturity** (2026-05-15). `scripts/semantic_scholar_client.py` adds 1-req/s throttle (drops to 0.1s when `S2_API_KEY` detected), outage latch on URLError, and `reset_outage_latch()` for long-running cross-passport batches.
+- **#115 — Semantic Scholar client maturity** (2026-05-15; Codex local adapter update 2026-05-30). `scripts/semantic_scholar_client.py` adds a conservative 1-req/s throttle, optional `S2_MIN_INTERVAL_SECONDS` override for approved higher quotas, private local env-file loading for `S2_API_KEY`, outage latch on URLError, and `reset_outage_latch()` for long-running cross-passport batches.
 
 ### v3.7.0 (2026-05-05) — Claude Code Plugin Packaging
 

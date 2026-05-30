@@ -235,6 +235,33 @@ and `literature_strategist_agent` use corpus-first / search-fills-gap behavior
 when a non-empty corpus is present and parses cleanly. See
 [`academic-pipeline/references/literature_corpus_consumers.md`](../academic-pipeline/references/literature_corpus_consumers.md).
 
+## Local Secret Configuration
+
+ARS Codex can read Semantic Scholar configuration either from process
+environment variables or from a private local env file. The default local file
+path is:
+
+```text
+~/.codex/secrets/academic-research-suite.env
+```
+
+The file must be private (`chmod 600`) or it is ignored. Supported lines use
+plain `.env` syntax:
+
+```bash
+S2_API_KEY="<your-semantic-scholar-key>"
+# Optional only if Semantic Scholar grants your key a higher rate limit.
+# S2_MIN_INTERVAL_SECONDS=0.1
+```
+
+Use `ARS_ENV_FILE=/path/to/private.env` to point ARS at another private env
+file. Environment variables still take precedence over values in the file.
+
+Semantic Scholar's current public docs advertise introductory API-key access at
+1 request per second. ARS Codex therefore keeps a conservative 1 RPS default
+even when `S2_API_KEY` is present; configure `S2_MIN_INTERVAL_SECONDS` only when
+your Semantic Scholar key has an explicitly approved higher quota.
+
 ## Optional Environment Flags
 
 All flags are opt-in.
@@ -246,7 +273,9 @@ All flags are opt-in.
 | `ARS_CLAIM_AUDIT=1` | Enables the optional v3.8 claim-reference alignment audit gate when the workflow reaches that upstream path. |
 | `ARS_CROSS_MODEL=claude-opus-4.7` + `ANTHROPIC_API_KEY` | Enables the optional external Claude Opus reviewer when explicitly requested by the user. |
 | `ARS_CROSS_MODEL_SAMPLE_INTERVAL` | Advisory sampling interval for cross-model checks when cross-model review is explicitly enabled. |
-| `S2_API_KEY` | Optional Semantic Scholar key for faster reference lookups and contamination-signal migration. |
+| `S2_API_KEY` | Optional Semantic Scholar key for reference lookups and contamination-signal migration. Can be set in the process environment or in the private local env file above. |
+| `S2_MIN_INTERVAL_SECONDS` | Optional throttle override for approved higher Semantic Scholar quotas. Defaults to 1.0 seconds between requests. |
+| `ARS_ENV_FILE` | Optional path to a private local env file. Defaults to `~/.codex/secrets/academic-research-suite.env`. |
 | `OPENALEX_POLITE_EMAIL`, `CROSSREF_POLITE_EMAIL` | Optional polite-pool identifiers for ARS v3.9.0 OpenAlex / Crossref triangulation clients. |
 
 Upstream GPT/Gemini cross-model examples are not active in this Codex package.

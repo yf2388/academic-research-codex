@@ -225,6 +225,32 @@ Consumer protocol 與 upstream ARS 相同：`bibliography_agent` 與
 corpus-first / search-fills-gap 行為。詳見
 [`academic-pipeline/references/literature_corpus_consumers.md`](../academic-pipeline/references/literature_corpus_consumers.md)。
 
+## 本機 Secret 設定
+
+ARS Codex 可以從 process environment 讀取 Semantic Scholar 設定，也可以從
+私有本機 env 檔讀取。預設本機檔案路徑：
+
+```text
+~/.codex/secrets/academic-research-suite.env
+```
+
+這個檔案必須是私有權限（`chmod 600`），否則會被忽略。支援一般
+`.env` 語法：
+
+```bash
+S2_API_KEY="<your-semantic-scholar-key>"
+# 只有 Semantic Scholar 明確核准較高配額時才設定。
+# S2_MIN_INTERVAL_SECONDS=0.1
+```
+
+可用 `ARS_ENV_FILE=/path/to/private.env` 指到另一個私有 env 檔。process
+environment 仍優先於檔案值。
+
+Semantic Scholar 目前公開文件把 API key 的 introductory rate limit 標為
+1 request per second。因此 ARS Codex 即使偵測到 `S2_API_KEY`，預設仍使用
+保守 1 RPS；只有在你的 key 已取得明確較高配額時才設定
+`S2_MIN_INTERVAL_SECONDS`。
+
 ## 選用環境變數
 
 所有 flag 都是 opt-in。
@@ -236,7 +262,9 @@ corpus-first / search-fills-gap 行為。詳見
 | `ARS_CLAIM_AUDIT=1` | workflow 進入 upstream 對應路徑時，啟用選用的 v3.8 claim-reference alignment audit gate。 |
 | `ARS_CROSS_MODEL=claude-opus-4.7` + `ANTHROPIC_API_KEY` | 使用者明確要求時，啟用選用的外部 Claude Opus reviewer。 |
 | `ARS_CROSS_MODEL_SAMPLE_INTERVAL` | 明確啟用 cross-model review 時的 advisory sampling interval。 |
-| `S2_API_KEY` | 選用 Semantic Scholar key，用於加速 reference lookup 與 contamination-signal migration。 |
+| `S2_API_KEY` | 選用 Semantic Scholar key，用於 reference lookup 與 contamination-signal migration；可設在 process environment 或上面的私有本機 env 檔。 |
+| `S2_MIN_INTERVAL_SECONDS` | 已核准較高 Semantic Scholar 配額時的選用 throttle 覆寫；預設為每次 request 間隔 1.0 秒。 |
+| `ARS_ENV_FILE` | 選用私有本機 env 檔路徑；預設為 `~/.codex/secrets/academic-research-suite.env`。 |
 | `OPENALEX_POLITE_EMAIL`, `CROSSREF_POLITE_EMAIL` | ARS v3.9.0 OpenAlex / Crossref triangulation clients 的選用 polite-pool 識別資訊。 |
 
 Upstream GPT/Gemini cross-model 範例在 Codex package 裡不啟用。不要為

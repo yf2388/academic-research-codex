@@ -19,6 +19,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 from typing import Any, Mapping
 
 # Dual-path import: try sibling-style first (scripts/-on-sys.path, used by
@@ -45,16 +46,70 @@ except ImportError:
     from scripts.contamination_signals import SemanticScholarUnavailable
 
 
-# Per protocol: api.semanticscholar.org/graph/v1, 1 req/s unauthenticated.
+# Per protocol: api.semanticscholar.org/graph/v1.
 _API_BASE = "https://api.semanticscholar.org/graph/v1"
 _API_KEY_ENV = "S2_API_KEY"
+_ENV_FILE_ENV = "ARS_ENV_FILE"
+_MIN_INTERVAL_ENV = "S2_MIN_INTERVAL_SECONDS"
 _FIELDS = "title,authors,year,externalIds,venue,publicationDate"
 
-# Per protocol line 6: unauthenticated tier is ~1 req/s, authenticated
-# (S2_API_KEY) tier is 10 req/s. Default throttle interval defends
-# against proactive rate limiting before a 429 fires (#115 R5-2).
-_UNAUTHENTICATED_MIN_INTERVAL = 1.0
-_AUTHENTICATED_MIN_INTERVAL = 0.1
+# Conservative default: Semantic Scholar's current public docs advertise
+# introductory API-key access at 1 RPS. Higher grants can opt in with
+# S2_MIN_INTERVAL_SECONDS instead of changing the safe default.
+_DEFAULT_MIN_INTERVAL = 1.0
+_DEFAULT_ENV_FILES = (
+    Path.home() / ".codex" / "secrets" / "academic-research-suite.env",
+    Path.home() / ".config" / "academic-research-suite" / "env",
+)
+
+
+def _candidate_env_files() -> tuple[Path, ...]:
+    configured = os.environ.get(_ENV_FILE_ENV)
+    if configured:
+        return (Path(configured).expanduser(),)
+    return _DEFAULT_ENV_FILES
+
+
+def _read_private_env_value(name: str) -> str | None:
+    for path in _candidate_env_files():
+        try:
+            stat = path.stat()
+        except FileNotFoundError:
+            continue
+        if stat.st_mode & 0o077:
+            # Secrets files must not be group/world readable.
+            continue
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for raw_line in lines:
+            line = raw_line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("export "):
+                line = line[len("export "):].strip()
+            key, sep, value = line.partition("=")
+            if sep and key.strip() == name:
+                return value.strip().strip("'\"")
+    return None
+
+
+def _env_value(name: str) -> str | None:
+    return os.environ.get(name) or _read_private_env_value(name)
+
+
+def _configured_min_interval() -> float | None:
+    value = _env_value(_MIN_INTERVAL_ENV)
+    if not value:
+        return None
+    try:
+        interval = float(value)
+    except ValueError:
+        return None
+    if interval < 0:
+        return None
+    return interval
 
 
 class SemanticScholarClient:
@@ -77,15 +132,11 @@ class SemanticScholarClient:
         clock: Any = time.monotonic,
         min_interval_seconds: float | None = None,
     ) -> None:
-        self._api_key = api_key or os.environ.get(_API_KEY_ENV)
+        self._api_key = api_key or _env_value(_API_KEY_ENV)
         self._sleep = sleep
         self._clock = clock
         if min_interval_seconds is None:
-            # Auto-pick tier from API key presence (#115 R5-2).
-            self._min_interval = (
-                _AUTHENTICATED_MIN_INTERVAL if self._api_key
-                else _UNAUTHENTICATED_MIN_INTERVAL
-            )
+            self._min_interval = _configured_min_interval() or _DEFAULT_MIN_INTERVAL
         else:
             self._min_interval = min_interval_seconds
         # Pacing state: timestamp of last request. None = no prior call.
